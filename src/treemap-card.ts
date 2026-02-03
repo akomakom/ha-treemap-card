@@ -299,6 +299,7 @@ export class TreemapCard extends LitElement {
         entity: pattern,
         name: nameOverride,
         icon: iconOverride,
+        color: colorOverride,
       } = this._normalizeEntity(input);
 
       const matchingIds = allEntityIds.filter(
@@ -345,6 +346,7 @@ export class TreemapCard extends LitElement {
             icon: icon ?? 'mdi:lightbulb',
             unit: '%',
             light: lightInfo,
+            color: colorOverride,
           });
           continue;
         }
@@ -417,6 +419,7 @@ export class TreemapCard extends LitElement {
             icon: climateIcon,
             unit: getString(entity.attributes['unit_of_measurement']),
             climate: climateInfo,
+            color: colorOverride,
           });
           continue;
         }
@@ -449,6 +452,7 @@ export class TreemapCard extends LitElement {
             unit,
             unavailable: true,
             rawState: entity.state,
+            color: colorOverride,
           });
           continue;
         }
@@ -463,6 +467,7 @@ export class TreemapCard extends LitElement {
           entity_id: entityId,
           icon,
           unit,
+          color: colorOverride,
         });
       }
     }
@@ -623,7 +628,7 @@ export class TreemapCard extends LitElement {
     // We use entity_id as key (not label) because multiple entities can share the same friendly_name
     const originalValues = new Map<
       string,
-      { value: number; colorValue: number; sizeValue: number; unit?: string }
+      { value: number; colorValue: number; sizeValue: number; unit?: string; color?: string }
     >();
     for (const item of sortedData) {
       // Use entity_id as unique key, fall back to label for JSON mode (no entity_id)
@@ -633,6 +638,7 @@ export class TreemapCard extends LitElement {
         colorValue: item.colorValue,
         sizeValue: item.sizeValue,
         unit: item.unit,
+        color: item.color,
       });
     }
 
@@ -656,6 +662,7 @@ export class TreemapCard extends LitElement {
         rect.colorValue = original.colorValue;
         rect.sizeValue = original.sizeValue;
         rect.unit = original.unit;
+        rect.color = original.color;
       }
     }
 
@@ -688,12 +695,15 @@ export class TreemapCard extends LitElement {
     _containerHeight: number,
     gap: number
   ): TemplateResult {
-    // Determine color: climate off/unavailable > active HVAC > light entities > standard gradient
+    // Determine color: pre-assigned color > climate off/unavailable > active HVAC > light entities > standard gradient
     let color: string;
     const opacity = this._config?.color?.opacity;
 
-    // Unavailable entities always get gray color
-    if (rect.unavailable) {
+    // Check for pre-assigned color first (overrides all other color logic)
+    if (rect.color) {
+      color = opacity !== undefined ? applyOpacity(rect.color, opacity) : rect.color;
+    } else if (rect.unavailable) {
+      // Unavailable entities get gray color
       const unavailableColor = this._config?.color?.unavailable ?? '#868e96';
       color = opacity !== undefined ? applyOpacity(unavailableColor, opacity) : unavailableColor;
     } else if (

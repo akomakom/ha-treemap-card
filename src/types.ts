@@ -41,10 +41,15 @@ export type ColorApplyTarget = 'background' | 'foreground';
 import type { EntityConfig } from 'custom-card-helpers';
 
 /**
- * Treemap entity config - currently same as HA EntityConfig
- * Can be extended with treemap-specific options in the future (color, size_value, etc.)
+ * Treemap entity config - extends HA EntityConfig with treemap-specific options
  */
-export type TreemapEntityConfig = EntityConfig;
+export interface TreemapEntityConfig extends EntityConfig {
+  /**
+   * Pre-assigned color for this entity (overrides gradient calculation)
+   * Supports hex colors (#ff0000), rgb(255, 0, 0), or named colors
+   */
+  color?: string;
+}
 
 /**
  * Entity input: string (with wildcard support) or object config
@@ -219,6 +224,7 @@ export interface TreemapItem {
   sparklineData?: number[]; // Inline sparkline data (JSON mode)
   unavailable?: boolean; // True if entity state is unavailable/unknown/none
   rawState?: string; // Original state string (for unavailable entities)
+  color?: string; // Pre-assigned color (overrides gradient calculation)
 }
 
 /**
@@ -237,6 +243,7 @@ export interface TreemapRect {
   sparklineData?: number[]; // Inline sparkline data (JSON mode)
   unavailable?: boolean; // True if entity state is unavailable/unknown/none
   rawState?: string; // Original state string (for unavailable entities)
+  color?: string; // Pre-assigned color (overrides gradient calculation)
   x: number;
   y: number;
   width: number;
